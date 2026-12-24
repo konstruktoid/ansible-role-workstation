@@ -13,7 +13,7 @@ structure.
 
 The role has three parts. First, it installs the developer tooling that was previously applied as a
 sequence of manual shell commands: Docker Engine, [uv](https://docs.astral.sh/uv/), Node.js and npm,
-the Claude Code CLI, tox, [opencode](https://opencode.ai/), the GitHub CLI, and the `copilot.vim`
+the Claude Code CLI, tox, [opencode](https://opencode.ai/), the GitHub CLI, and the `claudecode.nvim`
 plugin. Second, it applies the fifteen
 [konstruktoid.hardening](https://galaxy.ansible.com/ui/repo/published/konstruktoid/hardening/) roles
 included by `tasks/hardening.yml`. Third, it verifies that the command-line clients it installed are
@@ -66,7 +66,7 @@ Most of the role never elevates. `-K` is needed because these parts do:
 | The removal block in `tasks/github_cli.yml` | Removing the system-wide `gh` apt package, repository definition, and keyring an earlier version of this role installed. Skipped when `workstation_gh_remove_apt` is `false`. |
 
 Everything else, namely `uv`, tox, the Claude Code CLI, opencode, the GitHub CLI, and the
-`copilot.vim` clone, only writes to the connecting user's home directory and is pinned to
+`claudecode.nvim` clone, only writes to the connecting user's home directory and is pinned to
 `become: false` on its import in `tasks/main.yml`, so those tasks stay unprivileged even when the role
 is included from a playbook that sets `become: true` for the whole play. Running the entire play as
 root is not supported: the tools would be installed into root's home directory rather than the
@@ -80,14 +80,14 @@ to `false`, `workstation_gh_remove_apt` set to `false`, and `tasks/packages.yml`
 
 `playbook.yml` sets `become_exe: sudo.ws`, and the [Playbook example](#playbook-example) below does the
 same. This is required, not incidental. Ubuntu Resolute points `/usr/bin/sudo` at
-[sudo-rs](https://github.com/trifectatechfoundation/sudo-rs), whose password prompt ansible-core does
-not recognize, so any task using `become` hangs until it fails with `Timed out waiting for become
-success`. `sudo.ws` is the classic sudo binary, registered as an `update-alternatives` entry by the
+[sudo-rs](https://github.com/trifectatechfoundation/sudo-rs), whose password prompt older ansible-core
+releases do not recognize, so any task using `become` hangs until it fails with `Timed out waiting for
+become success`. `sudo.ws` is the classic sudo binary, registered as an `update-alternatives` entry by the
 `sudo` package, and pointing `become_exe` at it avoids the prompt mismatch.
 
-The upstream fix, [ansible/ansible#86175](https://github.com/ansible/ansible/pull/86175), is merged in
-`devel` but has not been backported, so no ansible-core release up to 2.21.x contains it. Keep
-`become_exe` in place until you are running a version that does; see
+The upstream fix, [ansible/ansible#86175](https://github.com/ansible/ansible/pull/86175), is in
+ansible-core 2.20.11, 2.21.6, and 2.22.0. The 2.19 series, which this role still supports, does not
+have it. Keep `become_exe` in place until you are running a version that does; see
 [ansible/ansible#85837](https://github.com/ansible/ansible/issues/85837) for the background. Setting
 `ANSIBLE_BECOME_EXE=sudo.ws`, or `become_exe = sudo.ws` under `[privilege_escalation]` in
 `ansible.cfg`, works equally well if you would rather not set it per play.
@@ -118,7 +118,7 @@ entry, so no password prompt is ever produced.
   root: apt package and repository management, Docker group membership, and the hardening role
   includes (which manage their own `become` internally). Tool installations that only need to write to
   the connecting user's home directory, such as `uv`, `tox`, the Claude Code CLI, opencode, the GitHub
-  CLI, and `copilot.vim`, never use `become`, and are pinned to `become: false` in `tasks/main.yml` so
+  CLI, and `claudecode.nvim`, never use `become`, and are pinned to `become: false` in `tasks/main.yml` so
   a play-level `become: true` in a consuming playbook cannot elevate them. See
   [Privilege escalation and `-K`](#privilege-escalation-and--k) for what this means at run time.
 - **Per-user, not system-wide.** Every command-line client the role installs, namely the Claude Code
@@ -190,10 +190,10 @@ Defined in `defaults/main.yml` and validated at run time by the role argument sp
 | `workstation_gh_release` | `"2.105.0"` | Pinned GitHub CLI release. |
 | `workstation_gh_url` | see `defaults/main.yml` | Base URL for the GitHub CLI release archive. |
 | `workstation_gh_remove_apt` | `true` | Remove a system-wide `gh` apt package, repository, and keyring installed by an earlier version of this role. |
-| `workstation_copilot_vim_install` | `true` | Clone `copilot.vim`. |
-| `workstation_copilot_vim_repo` | `"https://github.com/github/copilot.vim.git"` | Repository cloned for `copilot.vim`. |
-| `workstation_copilot_vim_version` | `release` | Git ref checked out for `copilot.vim`. |
-| `workstation_copilot_vim_dest` | `"{{ ansible_facts.env.HOME }}/.config/nvim/pack/github/start/copilot.vim"` | Destination path for the `copilot.vim` clone. |
+| `workstation_claudecode_nvim_install` | `true` | Clone `claudecode.nvim` and enable it in Neovim. |
+| `workstation_claudecode_nvim_repo` | `"https://github.com/coder/claudecode.nvim.git"` | Repository cloned for `claudecode.nvim`. |
+| `workstation_claudecode_nvim_version` | `"112c0c6046d20e2a76fae2f77ef059530fa19c86"` | Git commit checked out for `claudecode.nvim` (v0.4.0). |
+| `workstation_claudecode_nvim_dest` | `"{{ ansible_facts.env.HOME }}/.config/nvim/pack/coder/start/claudecode.nvim"` | Destination path for the `claudecode.nvim` clone. |
 | `shasums` | see `defaults/main.yml` | Checksums for pinned tool releases, keyed by architecture. |
 
 Every `workstation_harden_*` and `workstation_*_install` variable can be set to `false` independently,
@@ -265,9 +265,9 @@ Both scenarios converge by running the role, and `molecule/default/verify.yml` (
 scenario) asserts that the expected packages are installed, the connecting user is a member of the
 `docker` group, Docker Engine is running, `uv` and tox are installed and functional, opencode and the
 GitHub CLI are present, user-owned, and reporting the pinned release, the Claude Code CLI is an
-npm-managed symlink that runs and reports a version, `copilot.vim` has been cloned,
-no system-wide `gh` remains, `~/.npmrc` and the apt keyring have the expected owner and mode,
-and a representative subset of the hardening changes took effect
+npm-managed symlink that runs and reports a version, `claudecode.nvim` is at its pinned commit and
+loads in Neovim, no system-wide `gh` remains, `~/.npmrc` and the apt keyring have the expected owner
+and mode, and a representative subset of the hardening changes took effect
 (root account locked, Apport disabled, unnecessary system users removed, PATH hardening in place,
 `systemd-timesyncd` and `systemd-resolved` configured).
 

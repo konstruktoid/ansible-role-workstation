@@ -6,7 +6,7 @@ argument_specs:
       - >-
         Applies the fifteen C(konstruktoid.hardening) roles included by C(tasks/hardening.yml), then
         installs developer tooling (Docker Engine, uv, Node.js/npm, the Claude Code CLI, tox,
-        opencode, the GitHub CLI, and the C(copilot.vim) plugin).
+        opencode, the GitHub CLI, and the C(claudecode.nvim) plugin).
     options:
       workstation_user:
         type: str
@@ -178,22 +178,22 @@ argument_specs:
         description:
           - Remove a system-wide C(gh) apt package, and the apt repository and keyring an earlier
             version of this role added for it, so the user-scoped install is the only C(gh) present.
-      workstation_copilot_vim_install:
+      workstation_claudecode_nvim_install:
         type: bool
         default: true
-        description: Clone C(copilot.vim).
-      workstation_copilot_vim_repo:
+        description: Clone C(claudecode.nvim) and enable it in Neovim.
+      workstation_claudecode_nvim_repo:
         type: str
-        default: "https://github.com/github/copilot.vim.git"
-        description: Repository cloned for C(copilot.vim).
-      workstation_copilot_vim_version:
+        default: "https://github.com/coder/claudecode.nvim.git"
+        description: Repository cloned for C(claudecode.nvim).
+      workstation_claudecode_nvim_version:
         type: str
-        default: release
-        description: Git ref checked out for C(copilot.vim).
-      workstation_copilot_vim_dest:
+        default: "112c0c6046d20e2a76fae2f77ef059530fa19c86"
+        description: Git commit checked out for C(claudecode.nvim).
+      workstation_claudecode_nvim_dest:
         type: str
-        default: "{{ ansible_facts.env.HOME }}/.config/nvim/pack/github/start/copilot.vim"
-        description: Destination path for the C(copilot.vim) clone.
+        default: "{{ ansible_facts.env.HOME }}/.config/nvim/pack/coder/start/claudecode.nvim"
+        description: Destination path for the C(claudecode.nvim) clone.
       shasums:
         type: dict
         default:

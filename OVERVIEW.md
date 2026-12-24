@@ -46,7 +46,7 @@ control can be disabled without affecting the others.
 
 **Developer tooling installation** installs the software a developer is expected to need on a
 workstation: Docker Engine, the `uv` Python package and project manager, Node.js and npm, the Claude
-Code command-line interface (CLI), tox, opencode, the GitHub CLI, and the `copilot.vim` plugin. Each
+Code command-line interface (CLI), tox, opencode, the GitHub CLI, and the `claudecode.nvim` plugin. Each
 tool is installed through a mechanism appropriate to its trust model, for example a checksum-verified
 release archive for `uv`, opencode, and the GitHub CLI, or a signed upstream apt repository for Docker
 Engine, rather than through a generic install script executed with elevated trust. The command-line
@@ -67,7 +67,7 @@ be selectively enabled, disabled, or reconfigured without modifying task logic.
 QEMU-booted virtual machine and the other using a privileged container, both converging the same role
 and verifying the same outcomes: expected packages present, Docker group membership granted, Docker
 Engine running, `uv` and tox functional, the Claude Code CLI, opencode, the GitHub CLI, and
-`copilot.vim` present and user-owned, no system-wide GitHub CLI left over from an earlier version of
+`claudecode.nvim` present and user-owned, no system-wide GitHub CLI left over from an earlier version of
 the role, and a representative sample of the hardening changes in effect. The test harness confirms that hardening and
 tooling continue to behave correctly as they change. Continuous integration runs the linting and the
 container-based scenario automatically, against both the released and the development version of

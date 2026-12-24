@@ -27,7 +27,8 @@
     workstation_opencode_release: "1.19.6"
     workstation_gh_release: "2.105.0"
     workstation_npm_global_prefix: "{{ ansible_facts.env.HOME }}/.local"
-    workstation_copilot_vim_dest: "{{ ansible_facts.env.HOME }}/.config/nvim/pack/github/start/copilot.vim"
+    workstation_claudecode_nvim_version: "112c0c6046d20e2a76fae2f77ef059530fa19c86"
+    workstation_claudecode_nvim_dest: "{{ ansible_facts.env.HOME }}/.config/nvim/pack/coder/start/claudecode.nvim"
     workstation_deleted_users:
       - games
       - gnats
@@ -325,11 +326,24 @@
       loop_control:
         label: "{{ item.item }}"
 
-    - name: Verify copilot.vim was cloned
-      ansible.builtin.stat:
-        path: "{{ workstation_copilot_vim_dest }}/.git"
-      register: workstation_copilot_vim_stat
-      failed_when: not workstation_copilot_vim_stat.stat.exists
+    - name: Verify claudecode.nvim is at the pinned commit
+      ansible.builtin.command:
+        cmd: git rev-parse HEAD
+        chdir: "{{ workstation_claudecode_nvim_dest }}"
+      changed_when: false
+      register: workstation_claudecode_nvim_head
+      failed_when: workstation_claudecode_nvim_head.stdout != workstation_claudecode_nvim_version
+
+    - name: Verify claudecode.nvim registers its commands in Neovim
+      ansible.builtin.command:
+        argv:
+          - nvim
+          - --headless
+          - -c
+          - >-
+            lua vim.cmd(vim.wait(5000, function() return vim.fn.exists(":ClaudeCode") == 2 end)
+            and "qall" or "cquit")
+      changed_when: false
 
     - name: Verify root account is locked
       become: true
