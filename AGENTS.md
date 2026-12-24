@@ -28,14 +28,13 @@ pointer rather than a copy.
 
 | Entry point | Points at |
 | --- | --- |
-| `CLAUDE.md` | `AGENTS.md` |
-| `.github/copilot-instructions.md` | `AGENTS.md` |
-| `.github/instructions/ansible-role.instructions.md` | `.agents/instructions/ansible-role.md` |
-| `.github/instructions/github-actions.instructions.md` | `.agents/instructions/github-actions.md` |
+| `CLAUDE.md` | `AGENTS.md` (`@AGENTS.md` import) |
+| `.claude/rules/ansible-role.md` | `.agents/instructions/ansible-role.md` (symlink) |
+| `.claude/rules/github-actions.md` | `.agents/instructions/github-actions.md` (symlink) |
 | `.claude/skills/ansible-verification-loop` | `.agents/skills/ansible-verification-loop` (symlink) |
 
-The two `.github/instructions/*.instructions.md` files keep their `applyTo` front matter, because that
-is what scopes them to a path; the rules themselves stay in `.agents/instructions/`.
+The files in `.agents/instructions/` keep their `paths` front matter, because that is what scopes them
+to a path in Claude Code. Any other agent can read it as the list of files each one covers.
 
 ## Mission and baseline
 
@@ -44,7 +43,7 @@ is what scopes them to a path; the rules themselves stay in `.agents/instruction
   distributions or reintroduce multi-OS support without an explicit request.
 - The role has three parts: `tasks/hardening.yml`, which includes the fifteen
   `konstruktoid.hardening.*` roles;
-  `tasks/{packages,docker,uv,npm,tox,opencode,github_cli,copilot_vim}.yml`, which install the developer
+  `tasks/{packages,docker,uv,npm,tox,opencode,github_cli,claudecode_nvim}.yml`, which install the developer
   tooling; and `tasks/verify.yml`, which asserts that the command-line clients the role installed are
   present, executable, owned by the connecting user, and reporting the expected version. Keep that
   separation; do not fold hardening logic into the tool-installation tasks or vice versa, and do not
@@ -56,13 +55,12 @@ is what scopes them to a path; the rules themselves stay in `.agents/instruction
   `workstation_packages` lists, so it is disabled by emptying that list or by skipping the `packages`
   tag.
 - `playbook.yml` sets `become_exe: sudo.ws` deliberately. Ubuntu Resolute points `/usr/bin/sudo` at
-  `sudo-rs`, whose password prompt ansible-core does not recognize, so `become` tasks hang and fail
-  with "Timed out waiting for become success"; `sudo.ws` is the classic sudo binary the `sudo` package
-  registers with `update-alternatives`. It is not a typo for `sudo`. Do not "correct" it, and keep it
+  `sudo-rs`, whose password prompt older ansible-core releases do not recognize, so `become` tasks
+  hang and fail with "Timed out waiting for become success"; `sudo.ws` is the classic sudo binary the
+  `sudo` package registers with `update-alternatives`. It is not a typo for `sudo`. Do not "correct" it, and keep it
   in the README's playbook example. The upstream fix (ansible/ansible#86175, for issue
-  ansible/ansible#85837) is merged in `devel` but not backported, so it is absent from every
-  ansible-core release this role supports; the setting can be dropped once the minimum supported
-  version includes it.
+  ansible/ansible#85837) is in ansible-core 2.20.11, 2.21.6, and 2.22.0, but not in 2.19, which this
+  role still supports; the setting can be dropped once every supported version includes it.
 - Prefer minimal, reviewable, reversible diffs.
 
 ## Engineering expectations
@@ -83,7 +81,7 @@ is what scopes them to a path; the rules themselves stay in `.agents/instruction
 
 - Enforce least privilege; do not add `become: true` beyond what a specific operation requires. Most
   of this role's own tasks (`uv`, `tox`, npm global installs, the opencode and GitHub CLI archive
-  installs, the `copilot.vim` clone) are deliberately user-scoped and must stay that way. `become` is
+  installs, the `claudecode.nvim` clone) are deliberately user-scoped and must stay that way. `become` is
   only acceptable for apt package/repository management, the Docker group-membership change, the
   removal of the system-wide GitHub CLI install in `tasks/github_cli.yml`, and the
   `konstruktoid.hardening.*` role includes (which manage their own `become` internally).
@@ -165,7 +163,8 @@ is what scopes them to a path; the rules themselves stay in `.agents/instruction
 - `molecule/default/verify.yml` re-declares several role and `konstruktoid.hardening.*` defaults in its
   own `vars:` block, because verify runs as a separate `ansible-playbook` invocation that cannot see
   them. Changing a value it mirrors (notably `workstation_uv_release`,
-  `workstation_opencode_release`, `workstation_gh_release`, `workstation_packages`, and
+  `workstation_opencode_release`, `workstation_gh_release`,
+  `workstation_claudecode_nvim_version`, `workstation_packages`, and
   `workstation_docker_packages`) requires updating that block in the same change.
 
 ## Review expectations

@@ -1,6 +1,9 @@
-# GitHub Actions Security Instructions
+---
+paths:
+  - ".github/workflows/**/*.{yml,yaml}"
+---
 
-**Applies to:** `.github/workflows/**/*.{yml,yaml}`
+# GitHub Actions Security Instructions
 
 Apply these rules to workflow definitions (`lint.yml`, `molecule.yml`, `issues.yml`, `scorecards.yml`,
 `dependency-review.yml`, `slsa.yml`). They extend the repository-wide instructions in
