@@ -2,7 +2,7 @@
 collections:
   - name: https://github.com/konstruktoid/ansible-collection-hardening.git
     type: git
-    version: v0.6.0
+    version: v0.7.0
   - name: https://github.com/ansible-collections/community.crypto.git
     type: git
     version: "3.5.1"

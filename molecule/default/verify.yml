@@ -45,6 +45,7 @@
       - 'Acquire::AllowDowngradeToInsecureRepositories "0";'
       - 'Acquire::AllowInsecureRepositories "0";'
       - 'Acquire::http::AllowRedirect "false";'
+      - 'Acquire::Retries "0";'
       - 'APT::Get::AllowUnauthenticated "false";'
       - 'APT::Get::AutomaticRemove "true";'
       - 'APT::Install-Recommends "0";'
