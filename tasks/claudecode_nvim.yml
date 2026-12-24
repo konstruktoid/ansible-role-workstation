@@ -21,6 +21,11 @@
   ansible.builtin.copy:
     dest: "{{ ansible_facts.env.HOME }}/.config/nvim/plugin/claudecode.lua"
     content: |
-      vim.g.claudecode_auto_setup = { auto_start = true }
+      vim.g.claudecode_auto_setup = {
+        auto_start = true,
+      {% if workstation_claude_code_install | bool %}
+        terminal_cmd = {{ (workstation_npm_global_prefix ~ '/bin/claude') | quote | to_json(ensure_ascii=False) }},
+      {% endif %}
+      }
     mode: "0644"
     force: false

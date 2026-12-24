@@ -334,7 +334,7 @@
       register: workstation_claudecode_nvim_head
       failed_when: workstation_claudecode_nvim_head.stdout != workstation_claudecode_nvim_version
 
-    - name: Verify claudecode.nvim registers its commands in Neovim
+    - name: Verify claudecode.nvim registers its commands and finds the Claude Code CLI
       ansible.builtin.command:
         argv:
           - nvim
@@ -342,6 +342,7 @@
           - -c
           - >-
             lua vim.cmd(vim.wait(5000, function() return vim.fn.exists(":ClaudeCode") == 2 end)
+            and vim.fn.executable(vim.g.claudecode_auto_setup.terminal_cmd) == 1
             and "qall" or "cquit")
       changed_when: false
 
