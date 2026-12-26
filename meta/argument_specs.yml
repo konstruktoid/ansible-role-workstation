@@ -4,9 +4,10 @@ argument_specs:
     short_description: Developer workstation installation and hardening for Ubuntu Resolute
     description:
       - >-
-        Applies the fifteen C(konstruktoid.hardening) roles included by C(tasks/hardening.yml), then
-        installs developer tooling (Docker Engine, uv, Node.js/npm, the Claude Code CLI, tox,
-        opencode, the GitHub CLI, and the C(claudecode.nvim) plugin).
+        Installs developer tooling (Docker Engine, uv, Node.js/npm, the Claude Code CLI, tox,
+        opencode, the GitHub CLI, and the C(claudecode.nvim) plugin), then applies the fifteen
+        C(konstruktoid.hardening) roles included by C(tasks/hardening.yml), and last verifies the
+        installed command-line clients.
     options:
       workstation_user:
         type: str

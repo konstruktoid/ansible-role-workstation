@@ -194,7 +194,7 @@ Defined in `defaults/main.yml` and validated at run time by the role argument sp
 | `workstation_claudecode_nvim_repo` | `"https://github.com/coder/claudecode.nvim.git"` | Repository cloned for `claudecode.nvim`. |
 | `workstation_claudecode_nvim_version` | `"112c0c6046d20e2a76fae2f77ef059530fa19c86"` | Git commit checked out for `claudecode.nvim` (v0.4.0). |
 | `workstation_claudecode_nvim_dest` | `"{{ ansible_facts.env.HOME }}/.config/nvim/pack/coder/start/claudecode.nvim"` | Destination path for the `claudecode.nvim` clone. |
-| `shasums` | see `defaults/main.yml` | Checksums for pinned tool releases, keyed by architecture. |
+| `shasums` | see `defaults/main.yml` | Checksums for pinned tool releases, keyed by release variable and then architecture. |
 
 Every `workstation_harden_*` and `workstation_*_install` variable can be set to `false` independently,
 so a specific hardening role or tool installation can be skipped without disabling the rest.
@@ -288,7 +288,7 @@ in `requirements.yml`, runs `ansible-lint`, and then runs `molecule test -s dock
 
 ## Continuous integration
 
-Six GitHub Actions workflows run against this repository. Every job that runs on a runner starts with
+Seven GitHub Actions workflows run against this repository. Every job that runs on a runner starts with
 [`step-security/harden-runner`](https://github.com/step-security/harden-runner), declares an explicit
 `timeout-minutes`, and requests the narrowest `permissions` it needs. Third-party actions are pinned to
 a commit SHA and kept current by Dependabot; the only exception is the reusable
@@ -299,7 +299,8 @@ a commit SHA and kept current by Dependabot; the only exception is the reusable
 | `lint.yml` | push, pull request, every third day | Runs `ansible-lint` at `profile: production`. |
 | `molecule.yml` | push, pull request, every third day, manual | Runs `tox -e docker` and `tox -e docker-upstream`, that is the `docker` Molecule scenario against released and against upstream Ansible. |
 | `slsa.yml` | push, release | Hashes the role content, then generates SLSA build provenance and attaches the checksum file to tagged releases. |
-| `scorecards.yml` | push to `main`, weekly, branch protection change | Runs the OpenSSF Scorecard analysis and uploads the results to code scanning. |
+| `codeql.yml` | push to `main`, pull request, weekly | Runs CodeQL analysis of the workflow files and uploads the results to code scanning. |
+| `scorecards.yml` | weekly, manual, branch protection change | Runs the OpenSSF Scorecard analysis and uploads the results to code scanning. |
 | `dependency-review.yml` | pull request | Blocks pull requests that introduce known-vulnerable dependencies. |
 | `issues.yml` | issue opened | Assigns new issues to the maintainer. |
 
