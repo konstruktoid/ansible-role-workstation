@@ -8,6 +8,12 @@ An [Ansible](https://www.ansible.com/) role that installs and hardens a develope
 Ubuntu Resolute (26.04). The role is the only supported target platform; it does not attempt to support
 other Ubuntu releases or distributions.
 
+> **Note**
+> Ansible Galaxy support is deprecated because of the
+> [security incident at galaxy.ansible.com](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041).
+> Use the role from a clone of this GitHub repository instead, see [Usage](#usage).
+> The Galaxy metadata in `meta/main.yml` is still updated.
+
 See [OVERVIEW.md](OVERVIEW.md) for a high-level overview of the repository's purpose, scope, and
 structure.
 
