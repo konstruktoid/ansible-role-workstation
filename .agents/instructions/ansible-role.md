@@ -1,6 +1,9 @@
-# Workstation Role Instructions
+---
+paths:
+  - "{tasks,defaults,meta,molecule}/**/*.{yml,yaml}"
+---
 
-**Applies to:** `{tasks,defaults,meta,molecule}/**/*.{yml,yaml}`
+# Workstation Role Instructions
 
 Apply these rules to Ansible YAML changes in this role. They extend the repository-wide instructions
 in [`AGENTS.md`](../../AGENTS.md).
@@ -43,8 +46,8 @@ in [`AGENTS.md`](../../AGENTS.md).
 - `molecule/default/verify.yml` runs as a separate `ansible-playbook` invocation and therefore cannot
   read `defaults/main.yml` or the `konstruktoid.hardening.*` defaults. It mirrors the values it needs
   in its own `vars:` block; changing a mirrored value (`workstation_uv_release`,
-  `workstation_opencode_release`, `workstation_gh_release`, `workstation_packages`,
-  `workstation_docker_packages`, and the hardening values below them) means updating that block in the
+  `workstation_opencode_release`, `workstation_gh_release`, `workstation_claudecode_nvim_version`,
+  `workstation_packages`, `workstation_docker_packages`, and the hardening values below them) means updating that block in the
   same change, or the assertions silently check a stale expectation.
 
 ## Conservative security handling

@@ -1,0 +1,31 @@
+---
+- name: Ensure Neovim pack and plugin directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ workstation_claudecode_nvim_dest | dirname }}"
+    - "{{ ansible_facts.env.HOME }}/.config/nvim/plugin"
+
+- name: Clone claudecode.nvim
+  ansible.builtin.git:
+    repo: "{{ workstation_claudecode_nvim_repo }}"
+    dest: "{{ workstation_claudecode_nvim_dest }}"
+    version: "{{ workstation_claudecode_nvim_version }}"
+
+# The plugin registers no commands until its setup runs, and it reads this
+# variable to run setup itself. An existing file is left alone, so local options
+# survive.
+- name: Enable claudecode.nvim
+  ansible.builtin.copy:
+    dest: "{{ ansible_facts.env.HOME }}/.config/nvim/plugin/claudecode.lua"
+    content: |
+      vim.g.claudecode_auto_setup = {
+        auto_start = true,
+      {% if workstation_claude_code_install | bool %}
+        terminal_cmd = {{ (workstation_npm_global_prefix ~ '/bin/claude') | quote | to_json(ensure_ascii=False) }},
+      {% endif %}
+      }
+    mode: "0644"
+    force: false
