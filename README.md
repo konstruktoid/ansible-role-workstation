@@ -15,7 +15,7 @@ The role has three parts. First, it installs the developer tooling that was prev
 sequence of manual shell commands: Docker Engine, [uv](https://docs.astral.sh/uv/), Node.js and npm,
 the Claude Code CLI, tox, [opencode](https://opencode.ai/), the GitHub CLI, and the `claudecode.nvim`
 plugin. Second, it applies the fifteen
-[konstruktoid.hardening](https://galaxy.ansible.com/ui/repo/published/konstruktoid/hardening/) roles
+[konstruktoid.hardening](https://github.com/konstruktoid/ansible-collection-hardening) roles
 included by `tasks/hardening.yml`. Third, it verifies that the command-line clients it installed are
 present, executable, owned by the connecting user, and reporting the expected version; see
 [Install verification](#install-verification).
