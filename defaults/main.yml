@@ -88,11 +88,13 @@ workstation_gh_url: "https://github.com/cli/cli/releases/download/v{{ workstatio
 # only gh on the machine. Set to false to keep the apt package.
 workstation_gh_remove_apt: true
 
-# copilot.vim, cloned into the Ansible user's Vim packages directory.
-workstation_copilot_vim_install: true
-workstation_copilot_vim_repo: "https://github.com/github/copilot.vim.git"
-workstation_copilot_vim_version: release
-workstation_copilot_vim_dest: "{{ ansible_facts.env.HOME }}/.config/nvim/pack/github/start/copilot.vim"
+# claudecode.nvim, a community plugin that connects Neovim to the Claude Code CLI,
+# cloned into the Ansible user's Neovim packages directory. Pinned to the commit
+# behind the v0.4.0 tag, since a tag can be moved.
+workstation_claudecode_nvim_install: true
+workstation_claudecode_nvim_repo: "https://github.com/coder/claudecode.nvim.git"
+workstation_claudecode_nvim_version: "112c0c6046d20e2a76fae2f77ef059530fa19c86"
+workstation_claudecode_nvim_dest: "{{ ansible_facts.env.HOME }}/.config/nvim/pack/coder/start/claudecode.nvim"
 
 shasums:
   workstation_uv_release:

@@ -62,14 +62,14 @@
   tags:
     - github_cli
 
-- name: Install copilot.vim
+- name: Install claudecode.nvim
   ansible.builtin.import_tasks:
-    file: copilot_vim.yml
+    file: claudecode_nvim.yml
   become: false
   when:
-    - workstation_copilot_vim_install | bool
+    - workstation_claudecode_nvim_install | bool
   tags:
-    - copilot_vim
+    - claudecode_nvim
 
 - name: Apply workstation hardening
   ansible.builtin.import_tasks:
